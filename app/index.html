@@ -3,20 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mở App KPI – TH Phú Lợi</title>
-<noscript><meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec"></noscript>
+<title>KPI TH Phú Lợi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="KPI TH Phú Lợi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a5fd0">
 <script>
-  (function () {
-    var q = new URLSearchParams(location.search);
-    ['authuser', 'prompt', 'hd', 'scope', 'iss', 'session_state'].forEach(function (k) { q.delete(k); });
-    var s = q.toString();
-    location.replace('https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec' + (s ? '?' + s : ''));
-  })();
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec';
+  var q = new URLSearchParams(location.search);
+  var tuApp = q.get('mo') === 'app';
+  ['authuser', 'prompt', 'hd', 'scope', 'iss', 'session_state', 'mo'].forEach(function (k) { q.delete(k); });
+  var s = q.toString();
+  var DICH = EXEC + (s ? '?' + s : '');
+  var laApp = tuApp || window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  // Mở từ biểu tượng trên màn hình chính, hoặc Google trả về sau đăng nhập: vào app ngay.
+  if (laApp || s) location.replace(DICH);
 </script>
-<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:0 16px;color:#1f2937}a{color:#1d4ed8}</style>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f7fc;color:#1b2533}
+  .w{max-width:460px;margin:0 auto;padding:36px 18px;text-align:center}
+  img.l{width:112px;height:112px;border-radius:24px;box-shadow:0 4px 14px rgba(26,95,208,.18);background:#fff}
+  h1{font-size:22px;margin:16px 0 4px;color:#1a5fd0}
+  p{margin:6px 0;line-height:1.5}
+  a.b,button.b{display:block;width:100%;box-sizing:border-box;margin:18px 0 0;padding:14px;border:0;border-radius:12px;background:#1a5fd0;color:#fff;font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
+  button.p{background:#fff;color:#1a5fd0;border:1.5px solid #1a5fd0;margin-top:10px}
+  .n{font-size:14px;color:#5b6b82}
+  .hd{display:none;text-align:left;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .hd b{color:#1a5fd0}
+  .hd li{margin:4px 0}
+</style>
 </head>
 <body>
-<p>Đang mở App KPI – Trường Tiểu học Phú Lợi…</p>
-<p>Nếu không tự chuyển, bấm: <a href="https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec">Mở App KPI</a></p>
+<div class="w">
+  <img class="l" src="icon-192.png" alt="Logo KPI TH Phú Lợi">
+  <h1>KPI TH Phú Lợi</h1>
+  <p>App đánh giá viên chức, người lao động – Trường Tiểu học Phú Lợi</p>
+  <a class="b" id="mo" href="#">Mở app KPI</a>
+  <p class="n" id="dem">Tự mở sau <span id="giay">4</span> giây…</p>
+  <button class="b p" id="cai" type="button">Cài lên màn hình chính</button>
+  <div class="hd" id="hd">
+    <p><b>iPhone, iPad (Safari):</b></p>
+    <ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li></ol>
+    <p><b>Điện thoại Android (Chrome):</b></p>
+    <ol><li>Bấm <b>⋮</b> ở góc trên.</li><li>Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>) → <b>Cài đặt</b>.</li></ol>
+    <p><b>Máy tính Windows (Chrome, Edge):</b></p>
+    <ol><li>Bấm biểu tượng <b>Cài đặt</b> ở cuối thanh địa chỉ, hoặc <b>⋮</b> → <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang này dưới dạng ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol>
+    <p class="n">Sau khi cài, bấm biểu tượng logo KPI để vào thẳng app.</p>
+  </div>
+</div>
+<script>
+  document.getElementById('mo').href = DICH;
+  var con = 4, hen = setInterval(function () {
+    con--; document.getElementById('giay').textContent = con;
+    if (con <= 0) { clearInterval(hen); location.replace(DICH); }
+  }, 1000);
+  var loiMoi = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); loiMoi = e; });
+  document.getElementById('cai').onclick = function () {
+    clearInterval(hen);
+    document.getElementById('dem').textContent = 'Đã dừng tự mở để Thầy Cô cài app.';
+    if (loiMoi) { loiMoi.prompt(); loiMoi = null; }
+    document.getElementById('hd').style.display = 'block';
+  };
+</script>
 </body>
 </html>
