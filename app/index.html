@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mở App KPI – TH Phú Lợi</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec">
+<noscript><meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec"></noscript>
 <script>
-  location.replace('https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec' + location.search);
+  (function () {
+    var q = new URLSearchParams(location.search);
+    ['authuser', 'prompt', 'hd', 'scope', 'iss', 'session_state'].forEach(function (k) { q.delete(k); });
+    var s = q.toString();
+    location.replace('https://script.google.com/macros/s/AKfycbyFH4qtN5xgRDWoeg9jsbUhWlzxx1jNiM2L1-c4O4QeEwNJdxQNCC1eN-GFMAFdOZNdzg/exec' + (s ? '?' + s : ''));
+  })();
 </script>
 <style>body{font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:0 16px;color:#1f2937}a{color:#1d4ed8}</style>
 </head>
