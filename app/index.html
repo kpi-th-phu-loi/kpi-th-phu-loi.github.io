@@ -32,7 +32,7 @@
   a.b,button.b{display:block;width:100%;box-sizing:border-box;margin:18px 0 0;padding:14px;border:0;border-radius:12px;background:#1a5fd0;color:#fff;font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
   button.p{background:#fff;color:#1a5fd0;border:1.5px solid #1a5fd0;margin-top:10px}
   .n{font-size:14px;color:#5b6b82}
-  .hd{display:none;text-align:left;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .hd{display:block;text-align:left;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
   .hd b{color:#1a5fd0}
   .hd li{margin:4px 0}
 </style>
@@ -43,8 +43,8 @@
   <h1>KPI TH Phú Lợi</h1>
   <p>App đánh giá viên chức, người lao động – Trường Tiểu học Phú Lợi</p>
   <a class="b" id="mo" href="#">Mở app KPI</a>
-  <p class="n" id="dem">Tự mở sau <span id="giay">4</span> giây…</p>
   <button class="b p" id="cai" type="button">Cài lên màn hình chính</button>
+  <p class="n">Muốn có biểu tượng logo: thêm vào màn hình chính ngay tại trang này (đừng bấm "Mở app KPI" trước).</p>
   <div class="hd" id="hd">
     <p><b>iPhone, iPad (Safari):</b></p>
     <ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li></ol>
@@ -57,17 +57,11 @@
 </div>
 <script>
   document.getElementById('mo').href = DICH;
-  var con = 4, hen = setInterval(function () {
-    con--; document.getElementById('giay').textContent = con;
-    if (con <= 0) { clearInterval(hen); location.replace(DICH); }
-  }, 1000);
   var loiMoi = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); loiMoi = e; });
   document.getElementById('cai').onclick = function () {
-    clearInterval(hen);
-    document.getElementById('dem').textContent = 'Đã dừng tự mở để Thầy Cô cài app.';
     if (loiMoi) { loiMoi.prompt(); loiMoi = null; }
-    document.getElementById('hd').style.display = 'block';
+    document.getElementById('hd').scrollIntoView({behavior:'smooth'});
   };
 </script>
 </body>
