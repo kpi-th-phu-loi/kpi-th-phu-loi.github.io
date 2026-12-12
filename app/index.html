@@ -18,10 +18,13 @@
   ['authuser', 'prompt', 'hd', 'scope', 'iss', 'session_state', 'mo'].forEach(function (k) { q.delete(k); });
   var s = q.toString();
   var DICH = EXEC + (s ? '?' + s : '');
-  var laApp = tuApp || window.navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var UA = navigator.userAgent || '';
+  var TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/i.test(UA);
+  var ANDROID = /Android/i.test(UA);
+  var laApp = !TRONG_APP && (tuApp || window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
   // Mở từ biểu tượng trên màn hình chính, hoặc Google trả về sau đăng nhập: vào app ngay.
-  if (laApp || s) location.replace(DICH);
+  if (!TRONG_APP && (laApp || s)) location.replace(DICH);
 </script>
 <style>
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f7fc;color:#1b2533}
@@ -35,6 +38,11 @@
   .hd{display:block;text-align:left;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
   .hd b{color:#1a5fd0}
   .hd li{margin:4px 0}
+  .zl{display:none;text-align:left;background:#fff4e5;border:1.5px solid #f5a524;border-radius:12px;padding:14px 16px;margin:18px 0 0}
+  .zl b{color:#b35c00}
+  .zl .lk{display:block;word-break:break-all;background:#fff;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px;color:#1b2533}
+  body.za .zl{display:block}
+  body.za #mo,body.za #cai,body.za .n1,body.za #hd{display:none}
 </style>
 </head>
 <body>
@@ -42,9 +50,17 @@
   <img class="l" src="icon-192.png" alt="Logo KPI TH Phú Lợi">
   <h1>KPI TH Phú Lợi</h1>
   <p>App đánh giá viên chức, người lao động – Trường Tiểu học Phú Lợi</p>
+  <div class="zl" id="zl">
+    <p><b>Bạn đang mở trong Zalo/Facebook.</b> Ở đây không đăng nhập được. Hãy mở bằng trình duyệt:</p>
+    <ol><li>Bấm <b>⋯</b> (hoặc <b>⋮</b>) ở góc trên bên phải.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome).</li></ol>
+    <span class="lk" id="lk">https://kpi-th-phu-loi.github.io/app/</span>
+    <button class="b" id="chrome" type="button" style="display:none">Mở bằng Chrome</button>
+    <button class="b p" id="chep" type="button">Sao chép link</button>
+    <p class="n" style="margin-top:8px">Hoặc sao chép link rồi dán vào Safari/Chrome.</p>
+  </div>
   <a class="b" id="mo" href="#">Mở app KPI</a>
   <button class="b p" id="cai" type="button">Cài app lên điện thoại</button>
-  <p class="n">Muốn có biểu tượng logo: cài app ngay tại trang này (đừng bấm "Mở app KPI" trước).</p>
+  <p class="n n1">Muốn có biểu tượng logo: cài app ngay tại trang này (đừng bấm "Mở app KPI" trước).</p>
   <div class="hd" id="hd">
     <p><b>iPhone, iPad (Safari):</b></p>
     <ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li></ol>
@@ -57,6 +73,19 @@
 </div>
 <script>
   document.getElementById('mo').href = DICH;
+  if (TRONG_APP) {
+    document.body.classList.add('za');
+    var LINK = 'https://kpi-th-phu-loi.github.io/app/';
+    if (ANDROID) {
+      var bc = document.getElementById('chrome'); bc.style.display = 'block';
+      bc.onclick = function () { location.href = 'intent://kpi-th-phu-loi.github.io/app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(LINK) + ';end'; };
+    }
+    document.getElementById('chep').onclick = function () {
+      var b = this, xong = function () { b.textContent = 'Đã sao chép link'; };
+      var cu = function () { var t = document.createElement('textarea'); t.value = LINK; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); xong(); } catch (e) { } t.remove(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(LINK).then(xong, cu); else cu();
+    };
+  }
   var loiMoi = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); loiMoi = e; });
   document.getElementById('cai').onclick = function () {
