@@ -20,6 +20,9 @@
   var KHOA = 'kpi-ve';
   function docVe() { try { return localStorage.getItem(KHOA) || ''; } catch (e) { return ''; } }
   function catVe(v) { try { v ? localStorage.setItem(KHOA, v) : localStorage.removeItem(KHOA); } catch (e) { } }
+  // Lựa chọn ghi nhớ của máy này: 0 = không ghi nhớ, để lần mở sau app vẫn để tắt.
+  function catNho(on) { try { localStorage.setItem('kpi-nho', on ? '1' : '0'); } catch (e) { } }
+  function moTrang() { try { return EXEC + (localStorage.getItem('kpi-nho') === '0' ? '?n=0' : ''); } catch (e) { return EXEC; } }
   function hanVe(v) { try { var b = v.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return +atob(b).split('|')[1] || 0; } catch (e) { return 0; } }
   function goi(d, cho) {
     var c = window.AbortController ? new AbortController() : null, h = c && setTimeout(function () { c.abort(); }, cho);
@@ -29,11 +32,11 @@
   function vao(v, n) { location.replace(EXEC + '?t=' + encodeURIComponent(v) + '&n=' + n); }
   var veMoi = (location.hash.match(/^#ve=([\w-]+\.[\w-]+)$/) || [])[1] || '';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  if (veMoi && hanVe(veMoi) > Date.now()) catVe(veMoi); else veMoi = '';
+  if (veMoi && hanVe(veMoi) > Date.now()) { catVe(veMoi); catNho(true); } else veMoi = '';
   if (hanVe(docVe()) < Date.now()) catVe('');
   var ma = q.get('code'), st = q.get('state') || '';
   var s = q.toString();
-  var DICH = s ? EXEC + '?' + s : docVe() ? EXEC + '?t=' + encodeURIComponent(docVe()) + '&n=1' : EXEC;
+  var DICH = s ? EXEC + '?' + s : docVe() ? EXEC + '?t=' + encodeURIComponent(docVe()) + '&n=1' : moTrang();
   var UA = navigator.userAgent || '';
   var TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/i.test(UA);
   var ANDROID = /Android/i.test(UA);
@@ -49,12 +52,13 @@
       goi({ viec: 'dn', code: ma, state: st }, 30000).then(function (r) {
         if (!r.ve) { if (!r.loi) throw 0; loiDN(r.loi); return; }
         catVe(nho && r.duoc ? r.ve : '');
+        catNho(nho);
         vao(r.ve, nho ? 1 : 0);
       }).catch(function () { location.replace(DICH); });
     } else if (!s && docVe() && hanVe(docVe()) - Date.now() < 50 * 864e5) {
       // Gia hạn thêm 60 ngày; vé đã bị hủy (đăng xuất, tắt ghi nhớ) thì bỏ.
-      goi({ viec: 'moi', ve: docVe() }, 6000).then(function (r) { if (r.ve) catVe(r.ve); else if (r.het) catVe(''); })
-        .catch(function () { }).then(function () { docVe() ? vao(docVe(), 1) : location.replace(EXEC); });
+      goi({ viec: 'moi', ve: docVe() }, 6000).then(function (r) { if (r.ve) catVe(r.ve); else if (r.het) { catVe(''); if (r.tat) catNho(false); } })
+        .catch(function () { }).then(function () { docVe() ? vao(docVe(), 1) : location.replace(moTrang()); });
     } else location.replace(DICH);
   }
   function loiDN(t) {
