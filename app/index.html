@@ -16,15 +16,56 @@
   var q = new URLSearchParams(location.search);
   var tuApp = q.get('mo') === 'app';
   ['authuser', 'prompt', 'hd', 'scope', 'iss', 'session_state', 'mo'].forEach(function (k) { q.delete(k); });
+  // Ghi nhớ đăng nhập (27/12): vé cất ở trang này vì iPhone xóa bộ nhớ của khung Apps Script khi đóng app.
+  var KHOA = 'kpi-ve';
+  function docVe() { try { return localStorage.getItem(KHOA) || ''; } catch (e) { return ''; } }
+  function catVe(v) { try { v ? localStorage.setItem(KHOA, v) : localStorage.removeItem(KHOA); } catch (e) { } }
+  function hanVe(v) { try { var b = v.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return +atob(b).split('|')[1] || 0; } catch (e) { return 0; } }
+  function goi(d, cho) {
+    var c = window.AbortController ? new AbortController() : null, h = c && setTimeout(function () { c.abort(); }, cho);
+    return fetch(EXEC, { method: 'POST', body: JSON.stringify(d), credentials: 'omit', signal: c ? c.signal : undefined })
+      .then(function (r) { return r.json(); }).finally(function () { clearTimeout(h); });
+  }
+  function vao(v, n) { location.replace(EXEC + '?t=' + encodeURIComponent(v) + '&n=' + n); }
+  var veMoi = (location.hash.match(/^#ve=([\w-]+\.[\w-]+)$/) || [])[1] || '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (veMoi && hanVe(veMoi) > Date.now()) catVe(veMoi); else veMoi = '';
+  if (hanVe(docVe()) < Date.now()) catVe('');
+  var ma = q.get('code'), st = q.get('state') || '';
   var s = q.toString();
-  var DICH = EXEC + (s ? '?' + s : '');
+  var DICH = s ? EXEC + '?' + s : docVe() ? EXEC + '?t=' + encodeURIComponent(docVe()) + '&n=1' : EXEC;
   var UA = navigator.userAgent || '';
   var TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/i.test(UA);
   var ANDROID = /Android/i.test(UA);
   var laApp = !TRONG_APP && (tuApp || window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
   // Mở từ biểu tượng trên màn hình chính, hoặc Google trả về sau đăng nhập: vào app ngay.
-  if (!TRONG_APP && (laApp || s)) location.replace(DICH);
+  var DANG_VAO = !TRONG_APP && !!(laApp || s || veMoi);
+  if (DANG_VAO) {
+    document.documentElement.className = 'vao';
+    if (ma && st) {
+      // Đổi mã Google lấy vé rồi cất. Không gọi được thì chuyển mã sang app như trước.
+      var nho = !/\.0$/.test(st);
+      goi({ viec: 'dn', code: ma, state: st }, 30000).then(function (r) {
+        if (!r.ve) { if (!r.loi) throw 0; loiDN(r.loi); return; }
+        catVe(nho && r.duoc ? r.ve : '');
+        vao(r.ve, nho ? 1 : 0);
+      }).catch(function () { location.replace(DICH); });
+    } else if (!s && docVe() && hanVe(docVe()) - Date.now() < 50 * 864e5) {
+      // Gia hạn thêm 60 ngày; vé đã bị hủy (đăng xuất, tắt ghi nhớ) thì bỏ.
+      goi({ viec: 'moi', ve: docVe() }, 6000).then(function (r) { if (r.ve) catVe(r.ve); else if (r.het) catVe(''); })
+        .catch(function () { }).then(function () { docVe() ? vao(docVe(), 1) : location.replace(EXEC); });
+    } else location.replace(DICH);
+  }
+  function loiDN(t) {
+    var f = function () {
+      document.documentElement.className = 'vao loi';
+      document.getElementById('dv-t').textContent = 'Chưa đăng nhập được';
+      document.getElementById('dv-l').textContent = t;
+      document.getElementById('dv-m').href = EXEC;
+    };
+    document.body ? f() : document.addEventListener('DOMContentLoaded', f);
+  }
 </script>
 <style>
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f7fc;color:#1b2533}
@@ -41,6 +82,11 @@
   .zl{display:none;text-align:left;background:#fff4e5;border:1.5px solid #f5a524;border-radius:12px;padding:14px 16px;margin:18px 0 0}
   .zl b{color:#b35c00}
   .zl .lk{display:block;word-break:break-all;background:#fff;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px;color:#1b2533}
+  .dv{display:none}
+  .vao .dv{display:block}
+  .vao .ch{display:none}
+  .dv a.b{display:none}
+  .loi .dv a.b{display:block}
   body.za .zl{display:block}
   body.za #mo,body.za #cai,body.za .n1,body.za #hd{display:none}
 </style>
@@ -49,6 +95,8 @@
 <div class="w">
   <img class="l" src="icon-192.png" alt="Logo KPI TH Phú Lợi">
   <h1>KPI TH Phú Lợi</h1>
+  <div class="dv" role="status"><p id="dv-t">Đang vào app…</p><p class="n" id="dv-l"></p><a class="b" id="dv-m" href="#">Mở lại app</a></div>
+  <div class="ch">
   <p>App đánh giá viên chức, người lao động – Trường Tiểu học Phú Lợi</p>
   <div class="zl" id="zl">
     <p><b>Bạn đang mở trong Zalo/Facebook.</b> Ở đây không đăng nhập được. Hãy mở bằng trình duyệt:</p>
@@ -70,6 +118,7 @@
     <p><b>Máy tính Windows (Chrome, Edge):</b></p>
     <ol><li>Bấm biểu tượng <b>Cài đặt</b> ở cuối thanh địa chỉ, hoặc <b>⋮</b> → <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang này dưới dạng ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol>
     <p class="n">Sau khi cài, bấm biểu tượng logo KPI để vào thẳng app.</p>
+  </div>
   </div>
 </div>
 <script>
