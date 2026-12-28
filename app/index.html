@@ -31,6 +31,10 @@
   }
   function vao(v, n) { location.replace(EXEC + '?t=' + encodeURIComponent(v) + '&n=' + n); }
   var veMoi = (location.hash.match(/^#ve=([\w-]+\.[\w-]+)$/) || [])[1] || '';
+  // Nút Đăng nhập trong app ghé qua đây kèm link Google (#dn=): còn vé đang nhớ thì vào thẳng.
+  var denGG = '';
+  try { denGG = decodeURIComponent((location.hash.match(/^#dn=(.+)$/) || [])[1] || ''); } catch (e) { }
+  if (denGG.indexOf('https://accounts.google.com/o/oauth2/v2/auth?') !== 0) denGG = '';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (veMoi && hanVe(veMoi) > Date.now()) { catVe(veMoi); catNho(true); } else veMoi = '';
   if (hanVe(docVe()) < Date.now()) catVe('');
@@ -43,10 +47,17 @@
   var laApp = !TRONG_APP && (tuApp || window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
   // Mở từ biểu tượng trên màn hình chính, hoặc Google trả về sau đăng nhập: vào app ngay.
-  var DANG_VAO = !TRONG_APP && !!(laApp || s || veMoi);
+  var DANG_VAO = !TRONG_APP && !!(laApp || s || veMoi || denGG);
   if (DANG_VAO) {
     document.documentElement.className = 'vao';
-    if (ma && st) {
+    if (denGG && !s) {
+      if (docVe()) goi({ viec: 'moi', ve: docVe() }, 8000).then(function (r) {
+        if (r.ve) { catVe(r.ve); vao(r.ve, 1); return; }
+        if (r.het) catVe('');
+        location.replace(denGG);
+      }).catch(function () { location.replace(denGG); });
+      else location.replace(denGG);
+    } else if (ma && st) {
       // Đổi mã Google lấy vé rồi cất. Không gọi được thì chuyển mã sang app như trước.
       var nho = !/\.0$/.test(st);
       goi({ viec: 'dn', code: ma, state: st }, 30000).then(function (r) {
